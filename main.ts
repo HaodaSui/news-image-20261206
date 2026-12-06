@@ -42,4 +42,10 @@ if (width > 1024 || height > 1024) throw new Error(`entry.png is ${width}x${heig
 
 if (!existsSync(OUT_DIR)) throw new Error(`output directory ${OUT_DIR} does not exist`);
 copyFileSync(SOURCE, TARGET);
+
+// Verify the copy: the output must be byte-identical to the source, so a run that
+// silently truncated or altered the picture fails here instead of reaching the gate.
+const copied = readFileSync(TARGET);
+const original = readFileSync(SOURCE);
+if (!copied.equals(original)) throw new Error('copied entry.png differs from the source');
 console.log(`copied entry.png (${bytes} bytes, ${width}x${height}) to ${TARGET}`);
